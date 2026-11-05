@@ -18,7 +18,11 @@ version = re.search("__version__ = '(.+)'", read('funq/__init__.py')).group(1)
 
 # nose n'est actuellement pas requis pour ce module
 # mais tres utile pour cadrer les tests.
-install_requires = ['nose']
+# pynose для новых версий питона
+install_requires = [
+    'pynose; python_version >= "3.10"',
+    'nose;   python_version <  "3.10"',
+]
 
 setup(
     name="funq",
