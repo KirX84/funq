@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
 # Copyright: SCLE SFE
@@ -31,6 +32,7 @@
 #
 # The fact that you are presently reading this means that you have had
 # knowledge of the CeCILL v2.1 license and that you accept its terms.
+
 
 import os
 import sys
@@ -80,12 +82,14 @@ class Runner(object):
 
     def _find_library(self):
         this_dir = os.path.dirname(os.path.realpath(__file__))
+        this_dir = os.path.dirname(this_dir)
+        print(this_dir)
         if self.system == 'Windows':
             library_name = 'libFunq.dll'
         elif self.system == 'Darwin':
             library_name = 'libFunq.dylib'
         else:
-            library_name = 'libFunq.so'
+            library_name = 'libFunq/libFunq.so'
         return os.path.join(this_dir, library_name)
 
     def _create_injector_class(self):
