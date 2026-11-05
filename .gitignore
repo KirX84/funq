@@ -30,3 +30,5 @@ server/tests/protocole/testProtocole
 tests-functionnal/funq-test-app/funq-test-app
 tests-functionnal/screenshot-errors/
 tests-functionnal/screenshots/
+/.venv
+/.idea
