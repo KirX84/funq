@@ -89,7 +89,7 @@ class Runner(object):
         elif self.system == 'Darwin':
             library_name = 'libFunq.dylib'
         else:
-            library_name = 'libFunq/libFunq.so'
+            library_name = 'funq_server/libFunq.so'
         return os.path.join(this_dir, library_name)
 
     def _create_injector_class(self):

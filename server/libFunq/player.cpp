@@ -56,6 +56,7 @@ knowledge of the CeCILL v2.1 license and that you accept its terms.
 #include <QTreeView>
 #include <QWidget>
 #include <QWindow>
+#include <QTableWidgetItem>
 
 #if QT_VERSION_MAJOR >= 6
 #include <QScreen>
@@ -1180,5 +1181,148 @@ QtJson::JsonObject Player::get_tab_text(const QtJson::JsonObject & command)
         result["error"] = "Invalid tab index";
     }
 
+    return result;
+}
+
+// server/libFunq/player.cpp
+
+QtJson::JsonObject Player::get_table_header(const QtJson::JsonObject & command)
+{
+    QtJson::JsonObject result;
+
+    // Универсальное извлечение параметров (верхний уровень или params)
+    QtJson::JsonObject params = command;
+    if (command.contains("params") && command["params"].type() == QVariant::Map) {
+        params = command["params"].toMap();
+    }
+
+    if (!params.contains("oid")) {
+        result["error"] = "Missing 'oid' parameter";
+        return result;
+    }
+
+    qulonglong oid = params["oid"].toULongLong();
+    QObject *obj = registeredObject(oid);
+    if (!obj) {
+        result["error"] = "Object not found";
+        return result;
+    }
+
+    QTableWidget *table = qobject_cast<QTableWidget*>(obj);
+    if (!table) {
+        result["error"] = "Object is not a QTableWidget";
+        return result;
+    }
+
+    // orientation: "horizontal" (по умолчанию) или "vertical"
+    QString orientation = params.contains("orientation")
+        ? params["orientation"].toString()
+        : QString("horizontal");
+
+    Qt::Orientation orient = (orientation == "vertical")
+        ? Qt::Vertical
+        : Qt::Horizontal;
+
+    int count = (orient == Qt::Vertical)
+        ? table->rowCount()
+        : table->columnCount();
+
+    QAbstractItemModel *model = table->model();
+    QVariantList headers;
+    for (int i = 0; i < count; ++i) {
+        QVariant data = model->headerData(i, orient, Qt::DisplayRole);
+        headers.append(data.toString());
+    }
+
+    result["headers"] = headers;
+    result["orientation"] = orientation;
+    result["count"] = count;
+    return result;
+}
+
+QtJson::JsonObject Player::get_table_cell(const QtJson::JsonObject & command)
+{
+    QtJson::JsonObject result;
+
+    QtJson::JsonObject params = command;
+    if (command.contains("params") && command["params"].type() == QVariant::Map) {
+        params = command["params"].toMap();
+    }
+
+    if (!params.contains("oid")
+        || !params.contains("row")
+        || !params.contains("column")) {
+        result["error"] = "Missing 'oid', 'row' or 'column' parameter";
+        return result;
+    }
+
+    qulonglong oid = params["oid"].toULongLong();
+    int row = params["row"].toInt();
+    int column = params["column"].toInt();
+
+    QObject *obj = registeredObject(oid);
+    if (!obj) {
+        result["error"] = "Object not found";
+        return result;
+    }
+
+    QTableWidget *table = qobject_cast<QTableWidget*>(obj);
+    if (!table) {
+        result["error"] = "Object is not a QTableWidget";
+        return result;
+    }
+
+    if (row < 0 || row >= table->rowCount()) {
+        result["error"] = "Invalid row";
+        return result;
+    }
+    if (column < 0 || column >= table->columnCount()) {
+        result["error"] = "Invalid column";
+        return result;
+    }
+
+    QTableWidgetItem *item = table->item(row, column);
+    result["text"] = item ? item->text() : QString();
+    return result;
+}
+
+QtJson::JsonObject Player::get_current_tab_path(const QtJson::JsonObject & command)
+{
+    QtJson::JsonObject result;
+
+    QtJson::JsonObject params = command;
+    if (command.contains("params") && command["params"].type() == QVariant::Map) {
+        params = command["params"].toMap();
+    }
+    if (!params.contains("oid"))
+    {
+        result["error"] = "Missing 'oid' parameter";
+        return result;
+    }
+
+    qulonglong oid = params["oid"].toULongLong();
+    // int index = params["index"].toInt();
+
+    QObject *obj = registeredObject(oid);
+    if (!obj) {
+        result["error"] = "Object not found";
+        return result;
+    }
+
+    QTabWidget *tabWidg = qobject_cast<QTabWidget*>(obj);
+    if (!tabWidg) {
+        result["error"] = "Object is not a QTabWidget";
+        return result;
+    }
+
+    // if (index < 0 || index >= tabWidg->count())
+    // {
+    //     result["error"] = "Invalid index";
+    // }
+    QWidget *current = tabWidg ? tabWidg->currentWidget() : nullptr;
+
+    result["oid"]        = static_cast<qint64>(oid);
+    result["path"] = objectPath(current);
+    result["error"] = "";
     return result;
 }
