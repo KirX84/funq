@@ -36,7 +36,11 @@ setup(
     zip_safe=False,
     test_suite='funq.tests.create_test_suite',
     install_requires=install_requires,
-    package_data={'funq': ['aliases-gkits.conf']},
+    package_data={'funq': [
+        'aliases-gkits.conf',
+        'classes.py',
+        'functions.py'
+        ]},
     entry_points={
         'nose.plugins.0.10': ['funq = funq.noseplugin:FunqPlugin']
     },
