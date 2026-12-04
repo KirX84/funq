@@ -32,3 +32,4 @@ tests-functionnal/screenshot-errors/
 tests-functionnal/screenshots/
 /.venv
 /.idea
+*.idea/
