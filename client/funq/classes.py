@@ -1,9 +1,11 @@
 from . import functions
 from . import errors
+
+
 # import funq
 
 class Qwidget():
-    def __init__(self, test_case, path, parent_path="", x = -1, y = -1, wait_active=False):
+    def __init__(self, test_case, path, parent_path="", x=-1, y=-1, wait_active=False):
         # print("parent_path" , parent_path)
         if functions.client_ is None:
             test_case.fail("functions.client_ не инициализирован (вызван setUp?)")
@@ -39,10 +41,10 @@ class Qwidget():
 
     def get_parent_path(self):
         return self.path.rsplit("::", 1)[0]
-        
+
 
 class Qbutton(Qwidget):
-    def __init__(self, test_case, text, type_, parent_path="", x = -1, y = -1):
+    def __init__(self, test_case, text, type_, parent_path="", x=-1, y=-1):
         self.type = type_
         list_path = functions.find_path_widget(functions.widgets_, {"text": text}) or []
         if not list_path:
@@ -57,16 +59,17 @@ class Qbutton(Qwidget):
 
 
 class Qpushbutton(Qbutton):
-    def __init__(self, test_case, text, parent_path="", x = -1, y = -1):
+    def __init__(self, test_case, text, parent_path="", x=-1, y=-1):
         super().__init__(test_case, text, "QPushButton", parent_path, x, y)
 
 
 class Qtoolbutton(Qbutton):
-    def __init__(self, test_case, text, parent_path="", x = -1, y = -1):
+    def __init__(self, test_case, text, parent_path="", x=-1, y=-1):
         super().__init__(test_case, text, "QToolButton", parent_path, x, y)
 
+
 class Qradiobutton(Qbutton):
-    def __init__(self, test_case, text, parent_path="", x = -1, y = -1):
+    def __init__(self, test_case, text, parent_path="", x=-1, y=-1):
         super().__init__(test_case, text, "QRadioButton", parent_path, x, y)
 
     # def click(self):
@@ -94,8 +97,7 @@ class Qtablewidget(Qwidget):
         if len(table_widget_path) == 0:
             test_case.fail(f'Нет ни одного QTableWidget с родителем по указанному пути')
         for path in table_widget_path:
-            # print(path)
-            super().__init__(test_case, path)
+            super().__init__(test_case, path, path_to_parent)
             if not self.widget:
                 continue
             if horizontal:
@@ -154,10 +156,9 @@ class Qtablewidget(Qwidget):
     def get_count_filled_rows(self):
         if not self.widget:
             self.test_case.fail(f'Widget не создан')
-        filled_rows_anw = self.widget.client.send_command('get_tab_text', oid=self.widget.oid)
-        if filled_rows_anw["error"] == "":
+        filled_rows_anw = self.widget.client.send_command('get_count_filled_rows', oid=self.widget.oid)
+        if not filled_rows_anw["error"] == "":
             self.test_case.fail(f'Ошибка при получении количества заполненных строк')
-        print(filled_rows_anw)
         return filled_rows_anw["count"]
 
 
@@ -204,15 +205,14 @@ class Qtabwidget(Qwidget):
 
 
 class QgroupBox(Qwidget):
-    def __init__(self, test_case, text_, parent_path="", x = -1, y = -1):
+    def __init__(self, test_case, text_, parent_path="", x=-1, y=-1):
         list_path = functions.find_path_widget(
-            functions.widgets_, {"title": text_, "classes":("contains", "QGroupBox")}) or []
+            functions.widgets_, {"title": text_, "classes": ("contains", "QGroupBox")}) or []
         if not list_path:
             test_case.fail(f'Нет QGroupBox с properties title = "{text_}"')
 
         found = False
         for path in list_path:
-            print(path)
             super().__init__(test_case, path, parent_path, x, y)
             if self.widget is not None:
                 if found:
