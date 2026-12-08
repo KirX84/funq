@@ -115,6 +115,7 @@ public slots:
     QtJson::JsonObject get_table_header(const QtJson::JsonObject & command);
     QtJson::JsonObject get_table_cell(const QtJson::JsonObject & command);
     QtJson::JsonObject get_current_tab_path(const QtJson::JsonObject & command);
+    QtJson::JsonObject get_count_filled_rows(const QtJson::JsonObject & command);
 
 protected:
     QtJson::JsonObject createQtQuickOnlyError() {

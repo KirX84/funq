@@ -1,4 +1,5 @@
 from . import functions
+from . import errors
 # import funq
 
 class Qwidget():
@@ -27,7 +28,7 @@ class Qwidget():
             return
         try:
             self.widget = functions.client_.widget(path=path, wait_active=wait_active)
-        except funq.errors.FunqError:
+        except errors.FunqError:
             self.widget = None
         self.test_case = test_case
 
@@ -100,12 +101,12 @@ class Qtablewidget(Qwidget):
             if horizontal:
                 try:
                     self.headers = self.widget.horizontal_header().header_texts()
-                except funq.errors.TimeOutError:
+                except errors.TimeOutError:
                     continue
             else:
                 try:
                     self.headers = self.widget.vertical_header().header_texts()
-                except funq.errors.TimeOutError:
+                except errors.TimeOutError:
                     continue
             if text_header in self.headers:
                 return
@@ -149,6 +150,15 @@ class Qtablewidget(Qwidget):
             if item.row == row_ and item.column == col_:
                 return item.value
         self.test_case.fail(f'Нет ячейки с такими номерами столбца и строки')
+
+    def get_count_filled_rows(self):
+        if not self.widget:
+            self.test_case.fail(f'Widget не создан')
+        filled_rows_anw = self.widget.client.send_command('get_tab_text', oid=self.widget.oid)
+        if filled_rows_anw["error"] == "":
+            self.test_case.fail(f'Ошибка при получении количества заполненных строк')
+        print(filled_rows_anw)
+        return filled_rows_anw["count"]
 
 
 class Qtabwidget(Qwidget):

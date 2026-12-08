@@ -1326,3 +1326,50 @@ QtJson::JsonObject Player::get_current_tab_path(const QtJson::JsonObject & comma
     result["error"] = "";
     return result;
 }
+
+
+QtJson::JsonObject Player::get_count_filled_rows(const QtJson::JsonObject & command)
+{
+    QtJson::JsonObject result;
+
+    QtJson::JsonObject params = command;
+    if (command.contains("params") && command["params"].type() == QVariant::Map) {
+        params = command["params"].toMap();
+    }
+    if (!params.contains("oid"))
+    {
+        result["error"] = "Missing 'oid' parameter";
+        return result;
+    }
+
+    qulonglong oid = params["oid"].toULongLong();
+    // int index = params["index"].toInt();
+
+    QObject *obj = registeredObject(oid);
+    if (!obj) {
+        result["error"] = "Object not found";
+        return result;
+    }
+
+    QTableWidget *table = qobject_cast<QTableWidget*>(obj);
+    if (!table) {
+        result["error"] = "Object is not a QTableWidget";
+        return result;
+    }
+
+    int filledRows = 0;
+    for (int row = 0; row < table->rowCount(); ++row) {
+        for (int col = 0; col < table->columnCount(); ++col) {
+            QTableWidgetItem *item = table->item(row, col);
+            // Проверяем наличие элемента и непустого текста (без учета пробелов)
+            if (item != nullptr && !item->text().trimmed().isEmpty()) {
+                filledRows++;
+                break; // Переходим к следующей строке
+            }
+        }
+    }
+    result["oid"]        = static_cast<qint64>(oid);
+    result["count"] = filledRows;
+    result["error"] = "";
+    return result;
+}
